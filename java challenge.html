@@ -1,0 +1,170 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu and Order</title>
+<style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffffff;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+        }
+        .menu {
+            background-color: white;
+            border: 2px solid #575757;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+        .order {
+            background-color: white;
+            border: 2px solid #575757;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 225px;
+        }
+        .menu h2, .order h2 {
+            margin-top: 0;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: #ffffff;
+            margin-bottom: 10px;
+            min-width: 250px;
+            border: 2px solid #575757;
+        }
+        .menu-item:nth-child(even) {
+            background-color: #e9e9e9;
+        }
+        .menu-item input[type="number"] {
+            width: 50px;
+            text-align: center;
+            margin: 0 10px;
+        }
+        .menu-item span {
+            margin-left: 10px;
+        }
+        .menu button {
+            display: block;
+            margin: 20px auto 0;
+            padding: 10px 20px;
+            border: 2px solid #575757;
+            background-color: #fff;
+            cursor: pointer;
+        }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="menu">
+<h2>Menulijst</h2>
+<div class="menu-item">
+<span>water</span>
+<input type="number" value="0">
+<span>€ 1,50</span>
+</div>
+<div class="menu-item">
+<span>cola</span>
+<input type="number" value="0">
+<span>€ 2,25</span>
+</div>
+<div class="menu-item">
+<span>broodjeKaas</span>
+<input type="number" value="0">
+<span>€ 3,50</span>
+</div>
+<div class="menu-item">
+<span>Hamburger</span>
+<input type="number" value="0">
+<span>€ 4,75</span>
+</div>
+<button>Opnieuw</button>
+</div>
+<div class="order">
+<h2>Bestelling</h2>
+</div>
+</div>
+ 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const menuItems = document.querySelectorAll(".menu-item");
+            const orderSection = document.querySelector(".order");
+            const resetButton = document.querySelector(".menu button");
+ 
+            let order = {};
+ 
+            function updateOrder() {
+                orderSection.innerHTML = "<h2>Bestelling</h2>";
+ 
+                let total = 0;
+ 
+                for (const item in order) {
+                    if (order[item] === 0) {
+                        delete order[item];
+                    }
+                }
+                //parseFloat pakt het eerste getal van de string en converteert het naar een float
+                for (const item in order) {
+                    const price = parseFloat(item.split("€")[1].replace(",", "."));
+                    const quantity = order[item];
+ 
+                    const orderItem = document.createElement("div");
+                    orderItem.textContent = `${item} x ${quantity} = € ${(quantity * price).toFixed(2)}`;
+                    orderSection.appendChild(orderItem);
+ 
+                    total += quantity * price;
+                }
+                //appendChild betekent dat je een element toevoegt aan een andere element
+                if (total > 0) {
+                    const totalElement = document.createElement("div");
+                    totalElement.textContent = `Totaal: € ${total.toFixed(2)}`;
+                    totalElement.style.fontWeight = "bold";
+                    orderSection.appendChild(totalElement);
+                }
+            }
+ 
+            menuItems.forEach((item) => {
+                const quantityInput = item.querySelector("input[type='number']");
+                const itemName = item.querySelector("span").textContent;
+                const price = parseFloat(item.querySelector("span:last-child").textContent.replace("€ ", "").replace (",", "."));
+                //parseInt betekent dat je een string omzet naar een integer
+                quantityInput.addEventListener("input", function () {
+                    let quantity = parseInt(quantityInput.value);
+                    //isNaN kijt of de waarde een getal is
+                    if (isNaN(quantity) || quantity < 0) {
+                        quantity = 0;
+                        quantityInput.value = 0;
+                    } else {
+                        quantityInput.value = quantity;
+                    }
+ 
+                    const itemKey = `${itemName} € ${price}`;
+                    order[itemKey] = quantity;
+ 
+                    updateOrder();
+                });
+            });
+ 
+            resetButton.addEventListener("click", function () {
+                menuItems.forEach((item) => {
+                    item.querySelector("input[type='number']").value = 0;
+                });
+                order = {};
+                updateOrder();
+            });
+ 
+            updateOrder();
+        });
+</script>
+</body>
+</html>
